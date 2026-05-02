@@ -1,161 +1,477 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EditorAI - اختصر فيديوهاتك</title>
+<title>EditorAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', sans-serif;
-    background: #0a0a0f;
-    color: #fff;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  .logo {
-    font-size: 2.5rem;
-    font-weight: 900;
-    background: linear-gradient(135deg, #6c63ff, #ff6584);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 10px;
-  }
-  .subtitle {
-    color: #888;
-    margin-bottom: 40px;
-    font-size: 1rem;
-  }
-  .card {
-    background: #13131a;
-    border: 1px solid #2a2a3a;
-    border-radius: 20px;
-    padding: 40px;
-    width: 100%;
-    max-width: 550px;
-  }
-  input {
-    width: 100%;
-    padding: 14px 18px;
-    background: #0a0a0f;
-    border: 1px solid #2a2a3a;
-    border-radius: 12px;
-    color: #fff;
-    font-size: 1rem;
-    margin-bottom: 20px;
-    outline: none;
-  }
-  input:focus { border-color: #6c63ff; }
-  .label {
-    color: #888;
-    font-size: 0.85rem;
-    margin-bottom: 10px;
-  }
-  .durations {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-  }
-  .dur-btn {
-    flex: 1;
-    padding: 12px;
-    background: #0a0a0f;
-    border: 1px solid #2a2a3a;
-    border-radius: 10px;
-    color: #888;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s;
-    min-width: 80px;
-    text-align: center;
-  }
-  .dur-btn.active {
-    background: #6c63ff22;
-    border-color: #6c63ff;
-    color: #6c63ff;
-    font-weight: bold;
-  }
-  .submit-btn {
-    width: 100%;
-    padding: 16px;
-    background: linear-gradient(135deg, #6c63ff, #ff6584);
-    border: none;
-    border-radius: 12px;
-    color: #fff;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: opacity 0.2s;
-  }
-  .submit-btn:hover { opacity: 0.85; }
-  .success {
-    display: none;
-    text-align: center;
-    padding: 20px;
-    background: #0f2a1a;
-    border: 1px solid #2a5a3a;
-    border-radius: 12px;
-    margin-top: 20px;
-    color: #4caf50;
-  }
-  .success h3 { margin-bottom: 8px; }
-  .success p { color: #888; font-size: 0.9rem; }
+:root {
+  --bg: #07070d;
+  --surface: #0f0f1a;
+  --border: #1e1e2e;
+  --accent: #7c6fff;
+  --accent2: #ff5f7e;
+  --text: #f0f0ff;
+  --muted: #55556a;
+  --success: #2ecc71;
+  --error: #ff5f7e;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed;
+  top:-150px; left:50%;
+  transform:translateX(-50%);
+  width:600px; height:600px;
+  background: radial-gradient(circle, #7c6fff1a 0%, transparent 70%);
+  pointer-events:none; z-index:0;
+}
+
+.screen { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; padding:20px; }
+.screen.hidden { display:none; }
+
+/* LOGIN */
+#loginScreen { background: var(--bg); flex-direction:column; }
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 48px 40px;
+  width: 100%; max-width: 420px;
+  position: relative; overflow: hidden;
+  animation: slideUp 0.5s ease;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+.login-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.login-logo {
+  font-family: 'Syne', sans-serif; font-weight:900; font-size:2rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-align:center; margin-bottom:6px;
+}
+.login-tagline {
+  text-align:center; color:var(--muted); font-size:0.88rem;
+  margin-bottom:36px; line-height:1.5;
+}
+.social-btn {
+  width:100%; display:flex; align-items:center; justify-content:center; gap:12px;
+  padding:14px; border-radius:14px; border:1px solid var(--border);
+  background:var(--bg); color:var(--text); font-size:0.95rem;
+  font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.2s; margin-bottom:12px;
+}
+.social-btn:hover { border-color:var(--accent); background:#7c6fff0d; }
+.social-btn svg { width:20px; height:20px; flex-shrink:0; }
+.divider {
+  display:flex; align-items:center; gap:12px;
+  margin:8px 0 16px; color:var(--muted); font-size:0.8rem;
+}
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.email-form { display:none; flex-direction:column; gap:12px; margin-top:4px; }
+.email-form.show { display:flex; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.input-wrap { position:relative; }
+.input-icon {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  color:var(--muted); pointer-events:none;
+}
+[dir="rtl"] .input-icon { left:auto; right:14px; }
+input {
+  width:100%; padding:13px 18px 13px 42px;
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:12px; color:var(--text);
+  font-size:0.95rem; font-family:'DM Sans',sans-serif;
+  outline:none; transition:border-color 0.2s;
+}
+[dir="rtl"] input { padding:13px 42px 13px 18px; }
+input:focus { border-color:var(--accent); }
+.err-txt { color:var(--error); font-size:0.78rem; margin-top:4px; display:none; }
+.err-txt.show { display:block; }
+.primary-btn {
+  width:100%; padding:14px;
+  background:linear-gradient(135deg, var(--accent), var(--accent2));
+  border:none; border-radius:14px; color:#fff;
+  font-size:1rem; font-weight:700; font-family:'Syne',sans-serif;
+  cursor:pointer; transition:opacity 0.2s, transform 0.15s;
+}
+.primary-btn:hover { opacity:0.88; transform:translateY(-1px); }
+
+/* APP */
+#appScreen { flex-direction:column; background:var(--bg); z-index:5; }
+.topbar {
+  position:fixed; top:0; left:0; right:0;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 28px; background:#07070ddd;
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--border); z-index:50;
+}
+.top-logo {
+  font-family:'Syne',sans-serif; font-weight:900; font-size:1.3rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.topbar-right { display:flex; align-items:center; gap:12px; }
+.user-badge {
+  display:flex; align-items:center; gap:8px; padding:6px 14px;
+  border-radius:100px; background:var(--surface); border:1px solid var(--border);
+  font-size:0.82rem; color:var(--muted);
+}
+.user-badge strong { color:var(--text); }
+.gear-btn {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--muted); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.gear-btn:hover { border-color:var(--accent); color:var(--accent); }
+.app-content {
+  padding:100px 20px 60px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh;
+}
+.app-hero { text-align:center; margin-bottom:40px; }
+.app-tag {
+  display:inline-flex; align-items:center; gap:6px; padding:5px 14px;
+  background:#7c6fff15; border:1px solid #7c6fff40; border-radius:100px;
+  font-size:0.78rem; color:var(--accent); margin-bottom:20px; letter-spacing:0.05em;
+}
+.app-tag::before { content:'●'; font-size:0.5rem; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.app-h1 {
+  font-family:'Syne',sans-serif; font-weight:900;
+  font-size:clamp(1.8rem,4vw,3rem); line-height:1.15; margin-bottom:12px;
+}
+.app-h1 em {
+  font-style:normal;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.app-sub { color:var(--muted); font-size:0.95rem; max-width:460px; line-height:1.6; }
+.main-card {
+  width:100%; max-width:540px; background:var(--surface);
+  border:1px solid var(--border); border-radius:24px; padding:36px;
+  position:relative; overflow:hidden;
+}
+.main-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+.field-label {
+  font-size:0.75rem; color:var(--muted); text-transform:uppercase;
+  letter-spacing:0.08em; margin-bottom:8px; font-weight:600;
+}
+.url-wrap { position:relative; margin-bottom:24px; }
+.url-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+[dir="rtl"] .url-icon { left:auto; right:14px; }
+.durations { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:24px; }
+.dur-btn {
+  padding:12px 8px; background:var(--bg); border:1px solid var(--border);
+  border-radius:10px; color:var(--muted); cursor:pointer;
+  font-size:0.88rem; font-family:'DM Sans',sans-serif; transition:all 0.2s; text-align:center;
+}
+.dur-btn.active { background:#7c6fff18; border-color:var(--accent); color:var(--accent); font-weight:700; }
+.dur-btn:hover:not(.active) { color:var(--text); }
+.email-wrap { position:relative; margin-bottom:24px; }
+.email-icon { position:absolute; left:14px; top:14px; color:var(--muted); pointer-events:none; }
+[dir="rtl"] .email-icon { left:auto; right:14px; }
+.success-box {
+  display:none; margin-top:18px; padding:18px;
+  background:#0d2a1a; border:1px solid #1a5a30; border-radius:14px; text-align:center;
+}
+.success-box.show { display:block; animation:fadeIn 0.4s ease; }
+.success-box h3 { color:var(--success); font-family:'Syne',sans-serif; margin-bottom:6px; }
+.success-box p { color:#6aaa88; font-size:0.85rem; }
+
+/* SIDEBAR */
+.overlay {
+  position:fixed; inset:0; background:#000a; backdrop-filter:blur(4px);
+  z-index:200; opacity:0; pointer-events:none; transition:opacity 0.3s;
+}
+.overlay.show { opacity:1; pointer-events:all; }
+.sidebar {
+  position:fixed; top:0; right:-320px; bottom:0; width:290px;
+  background:var(--surface); border-left:1px solid var(--border);
+  z-index:201; padding:28px 22px;
+  transition:right 0.35s cubic-bezier(0.4,0,0.2,1);
+  display:flex; flex-direction:column; gap:22px; overflow-y:auto;
+}
+[dir="rtl"] .sidebar { right:auto; left:-320px; border-left:none; border-right:1px solid var(--border); transition:left 0.35s cubic-bezier(0.4,0,0.2,1); }
+.sidebar.open { right:0; }
+[dir="rtl"] .sidebar.open { left:0; right:auto; }
+.sidebar-header { display:flex; align-items:center; justify-content:space-between; }
+.sidebar-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; }
+.close-btn {
+  width:32px; height:32px; border-radius:8px; background:var(--bg);
+  border:1px solid var(--border); color:var(--muted); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.close-btn:hover { border-color:var(--error); color:var(--error); }
+.sb-section { display:flex; flex-direction:column; gap:8px; }
+.sb-section-title {
+  font-size:0.72rem; text-transform:uppercase;
+  letter-spacing:0.1em; color:var(--muted); font-weight:600;
+}
+.lang-opts { display:flex; gap:8px; }
+.lang-opt {
+  flex:1; padding:10px; text-align:center; border-radius:10px;
+  border:1px solid var(--border); background:var(--bg); color:var(--muted);
+  cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.9rem; transition:all 0.2s;
+}
+.lang-opt.active { border-color:var(--accent); color:var(--accent); background:#7c6fff15; font-weight:700; }
+.sb-item {
+  display:flex; align-items:center; gap:10px; padding:12px 14px;
+  border-radius:12px; border:1px solid var(--border); background:var(--bg);
+  color:var(--muted); font-size:0.88rem; cursor:pointer; transition:all 0.2s;
+}
+.sb-item:hover { color:var(--text); border-color:#2a2a3a; }
+.sb-item.danger:hover { border-color:var(--error); color:var(--error); }
+.sb-item svg { width:16px; height:16px; flex-shrink:0; }
+.badge-soon {
+  margin-left:auto; font-size:0.68rem; background:#7c6fff22;
+  color:var(--accent); border-radius:6px; padding:2px 8px;
+}
+[dir="rtl"] .badge-soon { margin-left:0; margin-right:auto; }
 </style>
 </head>
 <body>
 
-<div class="logo">EditorAI</div>
-<p class="subtitle">حول فيديوهاتك الطويلة إلى محتوى سوشيال ميديا في ثوانٍ</p>
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen">
+  <div class="login-card">
+    <div class="login-logo">EditorAI</div>
+    <p class="login-tagline" data-en="Turn long videos into viral short clips" data-ar="حوّل فيديوهاتك الطويلة إلى مقاطع فيروسية قصيرة">Turn long videos into viral short clips</p>
 
-<div class="card">
-  <p class="label">رابط الفيديو (يوتيوب أو أي رابط)</p>
-  <input type="url" id="videoUrl" placeholder="https://youtube.com/watch?v=..." />
+    <button class="social-btn" onclick="loginWith('Google User')">
+      <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      <span data-en="Continue with Google" data-ar="المتابعة بحساب Google">Continue with Google</span>
+    </button>
 
-  <p class="label">اختر مدة المقطع</p>
-  <div class="durations">
-    <div class="dur-btn active" onclick="selectDur(this, 45)">45 ثانية</div>
-    <div class="dur-btn" onclick="selectDur(this, 60)">60 ثانية</div>
-    <div class="dur-btn" onclick="selectDur(this, 90)">90 ثانية</div>
-    <div class="dur-btn" onclick="selectDur(this, 120)">120 ثانية</div>
+    <button class="social-btn" onclick="loginWith('Facebook User')">
+      <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      <span data-en="Continue with Facebook" data-ar="المتابعة بحساب Facebook">Continue with Facebook</span>
+    </button>
+
+    <div class="divider"><span data-en="or" data-ar="أو">or</span></div>
+
+    <button class="social-btn" onclick="toggleEmailForm()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span id="emailToggleLbl" data-en="Sign in with Email" data-ar="تسجيل الدخول بالإيميل">Sign in with Email</span>
+    </button>
+
+    <div class="email-form" id="emailForm">
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="loginEmail" data-placeholder-en="your@email.com" data-placeholder-ar="بريدك@هنا.com" placeholder="your@email.com">
+      </div>
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" id="loginPass" data-placeholder-en="Password" data-placeholder-ar="كلمة المرور" placeholder="Password">
+      </div>
+      <div class="err-txt" id="loginErr" data-en="Invalid email or password." data-ar="بريد أو كلمة مرور غير صحيحة.">Invalid email or password.</div>
+      <button class="primary-btn" onclick="loginWithEmail()">
+        <span data-en="Continue →" data-ar="متابعة →">Continue →</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="top-logo">EditorAI</div>
+    <div class="topbar-right">
+      <div class="user-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="userLabel">User</span>
+      </div>
+      <button class="gear-btn" onclick="openSidebar()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
-  <p class="label">بريدك الإلكتروني (نرسل لك النتيجة)</p>
-  <input type="email" id="userEmail" placeholder="example@gmail.com" />
+  <div class="app-content">
+    <div class="app-hero">
+      <div class="app-tag" data-en="AI-Powered Video Editor" data-ar="محرر فيديو بالذكاء الاصطناعي">AI-Powered Video Editor</div>
+      <h1 class="app-h1">
+        <span data-en="Turn long videos into" data-ar="حوّل فيديوهاتك الطويلة إلى">Turn long videos into</span><br>
+        <em data-en="viral short clips" data-ar="مقاطع فيروسية قصيرة">viral short clips</em>
+      </h1>
+      <p class="app-sub" data-en="Paste any YouTube link. AI picks the best moments and delivers a ready-to-post clip." data-ar="الصق أي رابط يوتيوب وسيختار الذكاء الاصطناعي أفضل اللحظات ويسلمك مقطعاً جاهزاً للنشر.">Paste any YouTube link. AI picks the best moments and delivers a ready-to-post clip.</p>
+    </div>
 
-  <button class="submit-btn" onclick="submitRequest()">✨ اختصر الفيديو</button>
+    <div class="main-card">
+      <p class="field-label" data-en="VIDEO LINK" data-ar="رابط الفيديو">VIDEO LINK</p>
+      <div class="url-wrap">
+        <svg class="url-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <input type="url" id="videoUrl" data-placeholder-en="https://youtube.com/watch?v=..." data-placeholder-ar="https://youtube.com/watch?v=..." placeholder="https://youtube.com/watch?v=...">
+      </div>
 
-  <div class="success" id="successMsg">
-    <h3>✅ تم استلام طلبك!</h3>
-    <p>سنرسل لك الفيديو المختصر خلال 24 ساعة على بريدك الإلكتروني</p>
+      <p class="field-label" data-en="CLIP DURATION" data-ar="مدة المقطع">CLIP DURATION</p>
+      <div class="durations">
+        <div class="dur-btn active" onclick="selectDur(this,45)">45s</div>
+        <div class="dur-btn" onclick="selectDur(this,60)">60s</div>
+        <div class="dur-btn" onclick="selectDur(this,90)">90s</div>
+        <div class="dur-btn" onclick="selectDur(this,120)">120s</div>
+      </div>
+
+      <p class="field-label" data-en="DELIVERY EMAIL" data-ar="بريد الاستلام">DELIVERY EMAIL</p>
+      <div class="email-wrap">
+        <svg class="email-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="deliveryEmail" data-placeholder-en="your@email.com" data-placeholder-ar="بريدك@هنا.com" placeholder="your@email.com" style="margin-bottom:0">
+        <div class="err-txt" id="deliveryErr" data-en="Please enter a valid email." data-ar="من فضلك أدخل بريداً صحيحاً.">Please enter a valid email.</div>
+      </div>
+
+      <button class="primary-btn" onclick="submitRequest()">
+        <span data-en="✨ Generate My Clip" data-ar="✨ اختصر فيديوي">✨ Generate My Clip</span>
+      </button>
+
+      <div class="success-box" id="successMsg">
+        <h3 data-en="✅ Request Received!" data-ar="✅ تم استلام طلبك!">✅ Request Received!</h3>
+        <p data-en="We'll send your edited clip within 24 hours." data-ar="سنرسل مقطعك المعدّل خلال 24 ساعة.">We'll send your edited clip within 24 hours.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SETTINGS SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="sidebar-title" data-en="Settings" data-ar="الإعدادات">Settings</span>
+    <button class="close-btn" onclick="closeSidebar()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title" data-en="LANGUAGE" data-ar="اللغة">LANGUAGE</div>
+    <div class="lang-opts">
+      <div class="lang-opt active" id="langEN" onclick="setLang('en')">🇺🇸 English</div>
+      <div class="lang-opt" id="langAR" onclick="setLang('ar')">🇮🇶 العربية</div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title" data-en="ACCOUNT" data-ar="الحساب">ACCOUNT</div>
+    <div class="sb-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-en="My Profile" data-ar="ملفي الشخصي">My Profile</span>
+      <span class="badge-soon" data-en="Soon" data-ar="قريباً">Soon</span>
+    </div>
+    <div class="sb-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span data-en="My Points" data-ar="نقاطي">My Points</span>
+      <span class="badge-soon" data-en="Soon" data-ar="قريباً">Soon</span>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title" data-en="MORE" data-ar="المزيد">MORE</div>
+    <div class="sb-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-en="Support" data-ar="الدعم">Support</span>
+      <span class="badge-soon" data-en="Soon" data-ar="قريباً">Soon</span>
+    </div>
+    <div class="sb-item danger" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span data-en="Logout" data-ar="تسجيل الخروج">Logout</span>
+    </div>
   </div>
 </div>
 
 <script>
-  let selectedDur = 45;
+let selectedDur = 45;
+let currentLang = 'en';
+let emailOpen = false;
 
-  function selectDur(el, dur) {
-    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
-    el.classList.add('active');
-    selectedDur = dur;
-  }
+function loginWith(name) { enterApp(name); }
 
-  function submitRequest() {
-    const url = document.getElementById('videoUrl').value;
-    const email = document.getElementById('userEmail').value;
-    if (!url || !email) {
-      alert('من فضلك أدخل الرابط والبريد الإلكتروني');
-      return;
-    }
-    // هنا لاحقاً نربط قاعدة بيانات
-    console.log('طلب جديد:', { url, email, duration: selectedDur });
-    document.getElementById('successMsg').style.display = 'block';
+function toggleEmailForm() {
+  emailOpen = !emailOpen;
+  document.getElementById('emailForm').classList.toggle('show', emailOpen);
+  const lbl = document.getElementById('emailToggleLbl');
+  if (emailOpen) {
+    lbl.textContent = currentLang === 'ar' ? 'إخفاء' : 'Hide';
+  } else {
+    lbl.textContent = currentLang === 'ar' ? 'تسجيل الدخول بالإيميل' : 'Sign in with Email';
   }
+}
+
+function loginWithEmail() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const err   = document.getElementById('loginErr');
+  err.classList.remove('show');
+  if (!isValidEmail(email) || pass.length < 4) { err.classList.add('show'); return; }
+  enterApp(email.split('@')[0]);
+}
+
+function enterApp(name) {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('userLabel').textContent = name;
+}
+
+function selectDur(el, dur) {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedDur = dur;
+}
+
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function submitRequest() {
+  const url   = document.getElementById('videoUrl').value.trim();
+  const email = document.getElementById('deliveryEmail').value.trim();
+  const errEl = document.getElementById('deliveryErr');
+  const inp   = document.getElementById('deliveryEmail');
+  inp.style.borderColor = ''; errEl.classList.remove('show');
+  if (!url) { alert(currentLang==='ar'?'أدخل رابط الفيديو':'Please enter a video URL.'); return; }
+  if (!isValidEmail(email)) { inp.style.borderColor='var(--error)'; errEl.classList.add('show'); return; }
+  console.log({url, email, duration: selectedDur});
+  document.getElementById('successMsg').classList.add('show');
+  document.getElementById('videoUrl').value = '';
+  document.getElementById('deliveryEmail').value = '';
+}
+
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+function logout() {
+  closeSidebar();
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langEN').classList.toggle('active', lang==='en');
+  document.getElementById('langAR').classList.toggle('active', lang==='ar');
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (el.tagName === 'INPUT') return;
+    const val = el.dataset[lang]; if (val) el.textContent = val;
+  });
+  document.querySelectorAll('[data-placeholder-en]').forEach(el => {
+    const key = 'placeholder' + lang.charAt(0).toUpperCase() + lang.slice(1);
+    if (el.dataset[key]) el.placeholder = el.dataset[key];
+  });
+}
 </script>
-
 </body>
 </html>
