@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EditorAI - اختصر فيديوهاتك</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .logo {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #6c63ff, #ff6584);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: #888;
+    margin-bottom: 40px;
+    font-size: 1rem;
+  }
+  .card {
+    background: #13131a;
+    border: 1px solid #2a2a3a;
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 550px;
+  }
+  input {
+    width: 100%;
+    padding: 14px 18px;
+    background: #0a0a0f;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    outline: none;
+  }
+  input:focus { border-color: #6c63ff; }
+  .label {
+    color: #888;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+  .durations {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  .dur-btn {
+    flex: 1;
+    padding: 12px;
+    background: #0a0a0f;
+    border: 1px solid #2a2a3a;
+    border-radius: 10px;
+    color: #888;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    min-width: 80px;
+    text-align: center;
+  }
+  .dur-btn.active {
+    background: #6c63ff22;
+    border-color: #6c63ff;
+    color: #6c63ff;
+    font-weight: bold;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #6c63ff, #ff6584);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+  .success {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    background: #0f2a1a;
+    border: 1px solid #2a5a3a;
+    border-radius: 12px;
+    margin-top: 20px;
+    color: #4caf50;
+  }
+  .success h3 { margin-bottom: 8px; }
+  .success p { color: #888; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<div class="logo">EditorAI</div>
+<p class="subtitle">حول فيديوهاتك الطويلة إلى محتوى سوشيال ميديا في ثوانٍ</p>
+
+<div class="card">
+  <p class="label">رابط الفيديو (يوتيوب أو أي رابط)</p>
+  <input type="url" id="videoUrl" placeholder="https://youtube.com/watch?v=..." />
+
+  <p class="label">اختر مدة المقطع</p>
+  <div class="durations">
+    <div class="dur-btn active" onclick="selectDur(this, 45)">45 ثانية</div>
+    <div class="dur-btn" onclick="selectDur(this, 60)">60 ثانية</div>
+    <div class="dur-btn" onclick="selectDur(this, 90)">90 ثانية</div>
+    <div class="dur-btn" onclick="selectDur(this, 120)">120 ثانية</div>
+  </div>
+
+  <p class="label">بريدك الإلكتروني (نرسل لك النتيجة)</p>
+  <input type="email" id="userEmail" placeholder="example@gmail.com" />
+
+  <button class="submit-btn" onclick="submitRequest()">✨ اختصر الفيديو</button>
+
+  <div class="success" id="successMsg">
+    <h3>✅ تم استلام طلبك!</h3>
+    <p>سنرسل لك الفيديو المختصر خلال 24 ساعة على بريدك الإلكتروني</p>
+  </div>
+</div>
+
+<script>
+  let selectedDur = 45;
+
+  function selectDur(el, dur) {
+    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedDur = dur;
+  }
+
+  function submitRequest() {
+    const url = document.getElementById('videoUrl').value;
+    const email = document.getElementById('userEmail').value;
+    if (!url || !email) {
+      alert('من فضلك أدخل الرابط والبريد الإلكتروني');
+      return;
+    }
+    // هنا لاحقاً نربط قاعدة بيانات
+    console.log('طلب جديد:', { url, email, duration: selectedDur });
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
